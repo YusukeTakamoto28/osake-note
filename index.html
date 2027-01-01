@@ -51,6 +51,9 @@ nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 
 .danger{color:var(--danger);min-height:44px;font-weight:600}
 dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink)}
 dialog form{height:100%;display:flex;flex-direction:column}
+#ask{width:min(340px,calc(100% - 32px));height:fit-content;margin:auto;border-radius:16px;background:var(--card);padding:20px}
+#ask form{height:auto;gap:14px}
+dialog::backdrop{background:#0007}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
 .bar strong{font-size:17px}
 .bar button{min-height:44px;padding:0 14px}
@@ -87,7 +90,7 @@ p{margin:0 0 8px}.small{font-size:14px;color:var(--sub)}
 <body>
 <main>
   <div class="hint" id="install" hidden>先にホーム画面へ追加してください．共有ボタンから「ホーム画面に追加」を選びます．<strong>Safariで入力した記録は，ホーム画面のアプリには引き継がれません．</strong></div>
-  <section id="v-log"><h1>お酒ノート</h1>
+  <section id="v-log"><h1>記録</h1>
     <input id="q" type="search" placeholder="銘柄・種類・メモを検索" aria-label="検索"><div id="log"></div></section>
   <section id="v-stats" hidden><h1>集計</h1><div id="stats"></div></section>
   <section id="v-data" hidden><h1>データ</h1>
@@ -120,6 +123,7 @@ p{margin:0 0 8px}.small{font-size:14px;color:var(--sub)}
     <input type="file" id="photo" accept="image/*" hidden>
     <div><button type="button" class="danger" id="del">この記録を削除</button></div>
   </div></div></form></dialog>
+<dialog id="ask" aria-labelledby="askMsg"><form method="dialog"><p id="askMsg"></p><div class="two"><button class="secondary" value="">キャンセル</button><button class="primary" value="yes" id="askYes"></button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="app.js"></script>
 </body>

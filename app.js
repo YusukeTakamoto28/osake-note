@@ -38,6 +38,16 @@ function toast(msg) {
   clearTimeout(toast.id); toast.id = setTimeout(() => { t.hidden = true; }, 3500);
 }
 
+/** アプリ内の確認画面．「はい」にあたるボタンを押したときだけ true を返す */
+function ask(msg, yes) {
+  return new Promise(ok => {
+    const d = $('ask');
+    $('askMsg').textContent = msg; $('askYes').textContent = yes; d.returnValue = '';
+    d.onclose = () => ok(d.returnValue === 'yes');
+    d.showModal();
+  });
+}
+
 /* ---- 保存（IndexedDB）：記録と写真を別々に持ち，一覧を軽くする ---- */
 let dbPromise;
 function db() {
@@ -190,7 +200,7 @@ async function openForm(r) {
   renderPresets(); refreshForm(); initial = formState();
   $('dlg').showModal(); document.querySelector('.fields').scrollTop = 0;
 }
-function closeForm() { if (formState() === initial || confirm('入力した内容を保存せずに閉じますか？')) $('dlg').close(); }
+async function closeForm() { if (formState() === initial || await ask('入力した内容を保存せずに閉じますか？', '閉じる')) $('dlg').close(); }
 $('kind').append(...Object.entries(KINDS).map(([k, v]) => el('option', { value: k }, `${v[1]} ${v[0]}`)));
 $('kind').onchange = () => { if (!editing) { const k = KINDS[$('kind').value]; $('vol').value = k[3][0][1]; $('abv').value = k[2]; } renderPresets(); refreshForm(); };
 for (const i of ['vol', 'abv', 'date']) $(i).addEventListener('input', refreshForm);
@@ -225,7 +235,7 @@ $('form').onsubmit = async e => {
   } catch (err) { $('save').disabled = false; toast('保存できませんでした．空き容量を確認してください．'); console.error(err); }
 };
 $('del').onclick = async () => {
-  if (!editing || !confirm('この記録を削除しますか？元に戻せません．')) return;
+  if (!editing || !await ask('この記録を削除しますか？元に戻せません．', '削除')) return;
   try { const id = editing.id; await tx('readwrite', (d, p) => { d.delete(id); p.delete(id); }); $('dlg').close(); await reload(); toast('削除しました．'); }
   catch { toast('削除できませんでした．'); }
 };
@@ -260,7 +270,7 @@ $('restoreFile').onchange = async e => {
   let j;
   try { j = JSON.parse(await f.text()); if (j.app !== 'osake-note' || !Array.isArray(j.drinks) || !j.drinks.every(okDrink)) throw 0; }
   catch { toast('お酒ノートのバックアップではないようです．'); return; }
-  if (!confirm(`${j.drinks.length}件を復元します．同じ記録はバックアップの内容に置き換わり，ほかの記録は残ります．よろしいですか？`)) return;
+  if (!await ask(`${j.drinks.length}件を復元します．同じ記録はバックアップの内容に置き換わり，ほかの記録は残ります．よろしいですか？`, '復元')) return;
   try {
     await tx('readwrite', (d, p) => { for (const r of j.drinks) {
       d.put({ id: r.id, kind: r.kind, name: r.name, vol: r.vol, abv: r.abv, date: r.date, rating: r.rating, memo: r.memo });

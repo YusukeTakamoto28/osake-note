@@ -1,6 +1,6 @@
 // 一度開いたあとは，保存済みのファイルで起動する（オフライン対応）．
 // 新しい版は裏で取得し，次に開いたときに反映する．
-const CACHE = 'osake-note-v1';
+const CACHE = 'osake-note-v3';
 const FILES = ['./', 'index.html', 'app.js', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
